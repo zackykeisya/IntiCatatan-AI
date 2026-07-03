@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntiCatatan.ai — Rapikan Pikiranmu</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          sage: '#F4F7F5',
+          oatmeal: '#F5F2EB',
+          forest: '#1C312E',
+          terracotta: '#E07A5F',
+          gold: '#E9C46A',
+        },
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          mono: ['"Space Mono"', 'monospace'],
+        },
+        borderRadius: {
+          '3xl': '1.75rem',
+        }
+      }
+    }
+  }
+</script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-sage min-h-screen font-sans text-forest antialiased">
+
+  <!-- ============ LAYAR LOGIN / API KEY ============ -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-md">
+
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-white shadow-sm border border-forest/5 mb-5">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C9 6 5 8 5 13a7 7 0 0014 0c0-5-4-7-7-11z" stroke="#E07A5F" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">IntiCatatan<span class="text-terracotta">.ai</span></h1>
+        <p class="text-forest/60 mt-2 text-sm leading-relaxed">Tempat coretan pikiranmu yang berantakan<br>menjadi jernih dan bermakna.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-forest/5 p-7">
+        <label for="apiKeyInput" class="block text-sm font-semibold mb-2">Kunci API Gemini</label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="Tempel kunci API kamu di sini..."
+          class="w-full px-4 py-3 rounded-2xl bg-oatmeal border border-forest/10 outline-none focus:border-terracotta/60 focus:ring-2 focus:ring-terracotta/20 transition text-sm placeholder:text-forest/35"
+        >
+        <button id="saveKeyBtn" class="w-full mt-4 py-3 rounded-2xl bg-forest text-white font-semibold text-sm hover:bg-terracotta transition-colors duration-300 shadow-sm">
+          Masuk &amp; Mulai Menulis
+        </button>
+        <p id="authError" class="hidden text-xs text-terracotta mt-3 text-center"></p>
+
+        <!-- Dropdown panduan bergaya notebook -->
+        <details class="group mt-6 rounded-2xl bg-oatmeal/70 border border-forest/5 overflow-hidden">
+          <summary class="cursor-pointer select-none list-none px-4 py-3 flex items-center justify-between text-xs font-semibold text-forest/70">
+            <span>📓 Cara mendapatkan kunci API gratis</span>
+            <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="px-5 pb-5 pt-1 text-xs leading-relaxed text-forest/70 font-mono border-t border-dashed border-forest/15">
+            <ol class="space-y-2 mt-3 list-decimal list-inside">
+              <li>Buka <span class="text-terracotta font-semibold">ai.google.dev</span> lalu masuk dengan akun Google.</li>
+              <li>Pilih menu <span class="font-semibold">"Get API Key"</span> di Google AI Studio.</li>
+              <li>Klik <span class="font-semibold">"Create API Key"</span>, pilih proyek (atau buat baru).</li>
+              <li>Salin kunci yang muncul, lalu tempel di kolom atas.</li>
+              <li>Kunci disimpan hanya di browser kamu (localStorage), tidak dikirim ke server manapun.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <p class="text-center text-forest/35 text-xs mt-6">Serverless · Data tersimpan lokal di perangkatmu</p>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD UTAMA ============ -->
+  <main id="dashboardScreen" class="hidden min-h-screen px-6 py-10 md:py-14">
+    <div class="max-w-2xl mx-auto">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between mb-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-white shadow-sm border border-forest/5 flex items-center justify-center">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C9 6 5 8 5 13a7 7 0 0014 0c0-5-4-7-7-11z" stroke="#E07A5F" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="font-bold tracking-tight">IntiCatatan<span class="text-terracotta">.ai</span></span>
+        </div>
+        <button id="logoutBtn" class="text-xs font-medium text-forest/50 hover:text-terracotta transition-colors px-3 py-1.5 rounded-full hover:bg-white">
+          Ganti Kunci API
+        </button>
+      </header>
+
+      <!-- Sapaan -->
+      <div class="mb-6">
+        <h2 class="text-xl md:text-2xl font-bold tracking-tight">Tuangkan pikiranmu.</h2>
+        <p class="text-forest/50 text-sm mt-1">Biar aku yang merapikannya jadi sesuatu yang jernih.</p>
+      </div>
+
+      <!-- Panel Input -->
+      <div class="bg-white rounded-3xl shadow-sm border border-forest/5 p-6 md:p-7">
+        <textarea
+          id="rawInput"
+          rows="8"
+          placeholder="Tulis atau tempel hasil voice note, brain dump, atau coretan acakmu di sini... anu... eee... nggak masalah kalau berantakan kok."
+          class="w-full resize-none bg-oatmeal/60 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-terracotta/20 border border-forest/10 font-mono text-[13.5px] leading-relaxed placeholder:text-forest/30 text-forest"
+        ></textarea>
+
+        <div class="flex items-center justify-between mt-3 px-1">
+          <span id="charCount" class="text-[11px] text-forest/30 font-mono">0 karakter</span>
+          <button id="clearInputBtn" class="text-[11px] text-forest/40 hover:text-terracotta transition-colors">Bersihkan</button>
+        </div>
+
+        <!-- Pilihan Format Output -->
+        <p class="text-xs font-semibold text-forest/50 mt-6 mb-3">Pilih format hasil</p>
+        <div class="flex flex-wrap gap-2.5" id="formatOptions">
+          <button data-format="Poin Kesimpulan (Summary)" class="format-pill active-format px-5 py-2.5 rounded-full text-sm font-semibold border border-forest/10 transition-all duration-300">
+            📌 Poin Kesimpulan
+          </button>
+          <button data-format="Daftar Tugas (To-Do List)" class="format-pill px-5 py-2.5 rounded-full text-sm font-semibold border border-forest/10 transition-all duration-300">
+            ✅ Daftar Tugas
+          </button>
+          <button data-format="Notulen Rapat Resmi" class="format-pill px-5 py-2.5 rounded-full text-sm font-semibold border border-forest/10 transition-all duration-300">
+            🗒️ Notulen Rapat
+          </button>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <button id="processBtn" class="w-full mt-7 py-3.5 rounded-2xl bg-forest text-white font-semibold text-sm hover:bg-terracotta transition-colors duration-300 shadow-sm flex items-center justify-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3v18M5 3l14 9-14 9" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          Rapikan Pikiran Saya
+        </button>
+      </div>
+
+      <!-- Area Loading -->
+      <div id="loadingArea" class="hidden mt-8 flex flex-col items-center justify-center py-10">
+        <div class="ripple-wrap">
+          <div class="ripple"></div>
+          <div class="ripple" style="animation-delay: 0.6s"></div>
+          <div class="ripple" style="animation-delay: 1.2s"></div>
+          <div class="ripple-core"></div>
+        </div>
+        <p class="text-forest/50 text-sm mt-6 font-medium">Sedang menyaring pikiran Anda...</p>
+      </div>
+
+      <!-- Area Error -->
+      <div id="errorArea" class="hidden mt-8 bg-terracotta/10 border border-terracotta/30 text-terracotta text-sm rounded-3xl px-6 py-5"></div>
+
+      <!-- Area Hasil Output -->
+      <div id="resultArea" class="hidden mt-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-forest/5 p-6 md:p-7 result-fall">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-gold"></span>
+              <span id="resultLabel" class="text-xs font-semibold text-forest/50 uppercase tracking-wide">Hasil</span>
+            </div>
+            <button id="copyBtn" class="text-xs font-semibold text-terracotta hover:text-forest transition-colors px-3 py-1.5 rounded-full border border-terracotta/30 hover:border-forest/20">
+              Salin Teks
+            </button>
+          </div>
+          <div id="resultOutput" class="prose-result text-[14.5px] leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+
+        <button id="newNoteBtn" class="w-full mt-4 py-3 rounded-2xl bg-white border border-forest/10 text-forest/60 font-semibold text-sm hover:text-terracotta hover:border-terracotta/30 transition-colors">
+          + Tulis Catatan Baru
+        </button>
+      </div>
+
+      <footer class="text-center text-forest/25 text-xs mt-14 pb-6">
+        Dibuat dengan tenang · IntiCatatan.ai
+      </footer>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

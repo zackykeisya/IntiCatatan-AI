@@ -1,0 +1,158 @@
+/* ==========================================================
+   IntiCatatan.ai — Zen Workspace Custom Styles
+   ========================================================== */
+
+* {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Format pill (inactive default) ---------- */
+.format-pill {
+  background-color: #FFFFFF;
+  color: #1C312E99;
+}
+
+.format-pill:hover {
+  border-color: #E07A5F55;
+  color: #1C312E;
+}
+
+/* ---------- Format pill (active state) ---------- */
+.format-pill.active-format {
+  background-color: #E07A5F;
+  border-color: #E07A5F;
+  color: #FFFFFF;
+  transform: scale(1.06);
+  box-shadow: 0 8px 20px -6px rgba(224, 122, 95, 0.45);
+}
+
+/* ---------- Textarea caret & selection ---------- */
+#rawInput {
+  caret-color: #E07A5F;
+}
+
+#rawInput::selection {
+  background-color: #E9C46A55;
+}
+
+/* ---------- Result "falling into place" animation ---------- */
+@keyframes resultFall {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-fall {
+  animation: resultFall 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Loading ripple animation ---------- */
+.ripple-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ripple {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 9999px;
+  border: 1.5px solid #E9C46A;
+  opacity: 0;
+  animation: rippleGrow 1.8s ease-out infinite;
+}
+
+.ripple-core {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #E9C46A, #E07A5F);
+  box-shadow: 0 0 24px rgba(224, 122, 95, 0.35);
+  animation: corePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes rippleGrow {
+  0% {
+    width: 22px;
+    height: 22px;
+    opacity: 0.55;
+    border-color: #E07A5F;
+  }
+  100% {
+    width: 90px;
+    height: 90px;
+    opacity: 0;
+    border-color: #E9C46A;
+  }
+}
+
+@keyframes corePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* ---------- Copy button success flash ---------- */
+.copy-success {
+  color: #1C312E !important;
+  border-color: #1C312E33 !important;
+}
+
+/* ---------- Result output typography ---------- */
+.prose-result strong {
+  color: #1C312E;
+  font-weight: 700;
+}
+
+.prose-result {
+  color: #1C312E;
+}
+
+/* ---------- Scrollbar (subtle) ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #1C312E22;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #1C312E44;
+}
+
+/* ---------- Details/summary marker cleanup ---------- */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .result-fall,
+  .ripple,
+  .ripple-core {
+    animation: none !important;
+  }
+}
